@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { Button } from '@/components/ui/button/Button';
+import { Button } from '@/components/ui/Button/Button';
 import styles from './ConfigureProductModal.module.scss';
 import type { Product, ItemVariant, Addon, SectionSchema } from '@/types/menu';
 import RadioButton from '@/components/ui/radio-button/RadioButton';

@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Input } from '@/components/ui/input/Input';
-import { Button } from '@/components/ui/button/Button';
+import { Input } from '@/components/ui/Input/Input';
+import { Button } from '@/components/ui/Button/Button';
 import styles from './OtpModal.module.scss';
 import { signIn, type SignInResponse } from 'next-auth/react';
 

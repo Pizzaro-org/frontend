@@ -2,7 +2,7 @@
 
 import React, { useContext, useEffect, useId } from 'react';
 import { ModalContext } from '@/providers/ModalProvider';
-import { Button } from '@/components/ui/button/Button';
+import { Button } from '@/components/ui/Button/Button';
 import styles from './ConfirmModal.module.scss';
 
 interface ConfirmModalProps {

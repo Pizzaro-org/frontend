@@ -2,7 +2,7 @@
 
 import React, { useContext } from 'react';
 import Image from 'next/image';
-import { Button } from '@/components/ui/button/Button';
+import { Button } from '@/components/ui/Button/Button';
 import styles from './ProductCard.module.scss';
 import { ModalContext } from '@/providers/ModalProvider';
 import type { Product, SectionSchema } from '@/types/menu';

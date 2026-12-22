@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { LogIn, ShoppingCart, UserRound } from 'lucide-react';
 import type { MenuSection } from '@/types/menu';
 import Image from 'next/image';
-import { Button } from '@/components/ui/button/Button';
+import { Button } from '@/components/ui/Button/Button';
 import clsx from 'clsx';
 import { ModalContext } from '@/providers/ModalProvider';
 import { Cart } from '@/components/cart/Cart';

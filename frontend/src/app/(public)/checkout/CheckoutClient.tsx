@@ -3,8 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/providers/CartProvider';
-import { Button } from '@/components/ui/button/Button';
-import { Input } from '@/components/ui/input/Input';
+import { Button } from '@/components/ui/Button/Button';
+import { Input } from '@/components/ui/Input/Input';
 import { Select } from '@/components/ui/select/Select';
 import { RadioGroup } from '@/components/ui/radio/Radio';
 import { TimeSlots } from '@/components/time-slots/TimeSlots';

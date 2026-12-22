@@ -5,7 +5,7 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/providers/CartProvider';
 import styles from './Cart.module.scss'; 
-import { Button } from '@/components/ui/button/Button';
+import { Button } from '@/components/ui/Button/Button';
 import { CartItem } from '@/components/cart-item/CartItem';
 import { normalizePrice } from '@/utils';
 import { AuthModal } from '../auth-modal/AuthModal';
