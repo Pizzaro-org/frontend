@@ -1,3 +1,4 @@
+import { notificationServiceEnabled, sendOtpNotification } from '@/lib/notificationService';
 import { authServiceEnabled, authServiceRequest } from '@/lib/authService';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
@@ -98,13 +99,20 @@ export async function POST(req: NextRequest) {
     }
 
     try {
-      await transporter.sendMail({
-        from: `"Pizzaro" <${process.env.EMAIL_USER}>`,
-        to: email,
-        subject: 'Код входа',
-        text: `Ваш код: ${code}\nДействителен 5 минут.`,
-        html: getEmailHtml(code),
-      });
+      if (notificationServiceEnabled()) {
+        const response = await sendOtpNotification(email, code);
+        if (response.status !== 204) {
+          return NextResponse.json({ error: 'Ошибка отправки email' }, { status: 500 });
+        }
+      } else {
+        await transporter.sendMail({
+          from: `"Pizzaro" <${process.env.EMAIL_USER}>`,
+          to: email,
+          subject: 'Код входа',
+          text: `Ваш код: ${code}\nДействителен 5 минут.`,
+          html: getEmailHtml(code),
+        });
+      }
     } catch {
       return NextResponse.json({ error: 'Ошибка отправки email' }, { status: 500 });
     }

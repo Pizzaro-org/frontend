@@ -1,6 +1,6 @@
 import 'server-only';
 
-export async function serviceRequest(service: 'ORDER' | 'CATALOG' | 'USER' | 'AUTH', path: string, method: string, body?: unknown): Promise<Response> {
+export async function serviceRequest(service: 'ORDER' | 'CATALOG' | 'USER' | 'AUTH' | 'NOTIFICATION', path: string, method: string, body?: unknown): Promise<Response> {
   const base = process.env[service + '_SERVICE_URL']?.trim();
   const token = process.env[service + '_SERVICE_TOKEN']?.trim();
   if (!base || !token) {
@@ -17,7 +17,7 @@ export async function serviceRequest(service: 'ORDER' | 'CATALOG' | 'USER' | 'AU
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: 'no-store',
       redirect: 'error',
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(service === 'NOTIFICATION' ? 15000 : 5000),
     });
     const data = await response.text();
     return new Response(response.status === 204 || response.status === 304 ? null : data, {
