@@ -6,7 +6,7 @@
 
 ## О проекте
 
-Pizzaro — fullstack-приложение на Next.js с PostgreSQL. Разделено на клиентскую часть и админ-панель.
+Pizzaro — фронтенд на Next.js для шести сервисов Go. Разделено на клиентскую часть и админ-панель.
 
 **Клиентская часть**
 
@@ -28,12 +28,9 @@ Pizzaro — fullstack-приложение на Next.js с PostgreSQL. Разд�
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Sass](https://img.shields.io/badge/Sass-1.93-CC6699?logo=sass&logoColor=white)
 
-![Prisma](https://img.shields.io/badge/Prisma-6-2D3748?logo=prisma&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![NextAuth.js](https://img.shields.io/badge/NextAuth.js-4-000000)
 
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Nginx](https://img.shields.io/badge/Nginx-stable-009639?logo=nginx&logoColor=white)
 
 ---
 
@@ -62,160 +59,10 @@ Pizzaro — fullstack-приложение на Next.js с PostgreSQL. Разд�
 
 ## Запуск
 
-### Docker (production)
+Для Kind используйте [инструкцию infra](https://github.com/Pizzaro-org/infra). values.yaml в корне задаёт DNS-имена сервисов, порт и ссылку на Secret. Образ собирается из frontend/.Dockerfile.
 
-```bash
-git clone https://github.com/Alephod/Pizzaro.git
-cd Pizzaro
-```
+Для отдельной разработки скопируйте .env.example в .env.local и задайте адреса шести API, доступные из контейнера, и серверные токены. Выполните `docker compose -f docker-compose.dev.yml up`. Не публикуйте секреты в NEXT_PUBLIC_*.
 
-Скопируйте `.env.example` в `.env` и заполните переменные:
+## Границы приложения
 
-```env
-POSTGRES_USER=your_user
-POSTGRES_PASSWORD=your_password
-POSTGRES_DB=pizzaro
-POSTGRES_HOST=db
-POSTGRES_PORT=5432
-
-DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}?schema=public
-
-NEXT_PUBLIC_API_URL=http://localhost:3000/api
-NEXTAUTH_SECRET=your_nextauth_secret
-
-EMAIL_HOST=smtp.example.com
-EMAIL_PORT=587
-EMAIL_SECURE=false
-EMAIL_USER=your_email_user
-EMAIL_PASS=your_email_password
-
-NODE_ENV=production
-```
-
-```bash
-docker compose up --build -d
-```
-
-| Сервис | URL |
-|--------|-----|
-| Приложение (через Nginx) | http://localhost |
-| Frontend (напрямую) | http://localhost:3000 |
-| PostgreSQL | localhost:5432 |
-
-Админ-панель: http://localhost/admin/login
-
-### Docker (разработка)
-
-```bash
-cp .env.example .env.local
-# заполните переменные, для локальной разработки POSTGRES_HOST=db
-docker compose -f docker-compose.dev.yml up --build
-```
-
-Приложение будет доступно на http://localhost:3000 с hot-reload.
-
-### Локальная разработка
-
-**1. База данных**
-
-Запустите PostgreSQL локально или через Docker:
-
-```bash
-docker compose -f docker-compose.dev.yml up db -d
-```
-
-**2. Frontend**
-
-```bash
-cd frontend
-npm install
-```
-
-Файл `.env.local` в `frontend/.env.local`:
-
-```env
-POSTGRES_USER=admin
-POSTGRES_PASSWORD=nimda
-POSTGRES_DB=pizzaro
-POSTGRES_HOST=localhost
-POSTGRES_PORT=5432
-
-DATABASE_URL=postgresql://admin:nimda@localhost:5432/pizzaro?schema=public
-
-NEXT_PUBLIC_API_URL=http://localhost:3000/api
-NEXTAUTH_SECRET=your_nextauth_secret
-
-EMAIL_HOST=smtp.example.com
-EMAIL_PORT=587
-EMAIL_SECURE=false
-EMAIL_USER=your_email_user
-EMAIL_PASS=your_email_password
-
-NODE_ENV=development
-```
-
-**3. Миграции и seed**
-
-```bash
-npx prisma migrate deploy
-npx prisma db seed
-```
-
-Seed создаёт администратора: логин `admin`, пароль `supersecret`.
-
-**4. Запуск**
-
-```bash
-npm run dev
-```
-
-| Раздел | URL |
-|--------|-----|
-| Клиентская часть | http://localhost:3000 |
-| Админ-панель | http://localhost:3000/admin |
-
----
-
-## Структура
-
-```
-Pizzaro/
-├── frontend/              # Next.js приложение (клиент + API routes + админка)
-│   ├── prisma/            # схема БД, миграции, seed
-│   └── src/
-│       ├── app/
-│       │   ├── (public)/  # меню, корзина, профиль, заказы
-│       │   ├── (admin)/   # админ-панель
-│       │   └── api/       # REST API (меню, заказы, auth, upload)
-│       ├── components/    # UI-компоненты
-│       ├── lib/           # Prisma, auth, nodemailer
-│       └── providers/     # Cart, Modal, Session
-├── nginx/                 # конфигурация reverse proxy
-├── docs/screenshots/      # скриншоты для README
-├── docker-compose.yml     # production (frontend + db + nginx)
-├── docker-compose.dev.yml # development (frontend + db)
-└── .github/workflows/     # lint и deploy
-```
-
----
-
-## API
-
-| Метод | Endpoint | Описание |
-|-------|----------|----------|
-| GET/POST | `/api/menu-section` | Секции меню |
-| GET/PATCH/DELETE | `/api/menu-section/[id]` | Секция по ID |
-| GET/POST | `/api/menu-product` | Продукты |
-| GET/PATCH/DELETE | `/api/menu-product/[id]` | Продукт по ID |
-| GET/POST | `/api/orders` | Заказы |
-| GET/PATCH | `/api/orders/[id]` | Заказ по ID |
-| POST | `/api/send-otp` | Отправка OTP-кода |
-| POST | `/api/upload` | Загрузка изображений |
-| GET/PATCH | `/api/user/[id]` | Профиль пользователя |
-
----
-
-## CI/CD
-
-- **Lint** — ESLint при push и pull request в ветку develop (`.github/workflows/lint.yml`)
-- **Deploy** — автоматический деплой на сервер при push в `main` через SSH и Docker Compose
+Next.js хранит сессии NextAuth, отображает страницы и проверяет доступ перед передачей запросов Go-сервисам. Каталог, заказы, профили, проверка учётных данных, письма и изображения обслуживаются отдельными API. Корзина остаётся в localStorage. Проверка процесса доступна по /api/health.

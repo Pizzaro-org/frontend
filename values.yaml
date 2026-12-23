@@ -1,0 +1,20 @@
+image: pizzaro/frontend:99a1b487fc5d
+port: 3000
+secretName: app-frontend
+livenessPath: /api/health
+readinessPath: /api/health
+env:
+  - name: NEXTAUTH_URL
+    value: http://localhost:3100
+  - name: AUTH_SERVICE_URL
+    value: http://auth-service:8080
+  - name: CATALOG_SERVICE_URL
+    value: http://catalog-service:8080
+  - name: MEDIA_SERVICE_URL
+    value: http://media-service:8080
+  - name: NOTIFICATION_SERVICE_URL
+    value: http://notification-service:8080
+  - name: ORDER_SERVICE_URL
+    value: http://order-service:8080
+  - name: USER_SERVICE_URL
+    value: http://user-service:8080

@@ -1,5 +1,4 @@
-import { orderServiceEnabled, orderServiceRequest } from '@/lib/orderService';
-import { prisma } from '@/lib/prisma';
+import { orderServiceRequest } from '@/lib/orderService';
 import { getServerSession } from 'next-auth';
 import { adminAuthOptions } from '@/lib/auth/admin';
 
@@ -12,18 +11,7 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  if (orderServiceEnabled()) {
-    return orderServiceRequest('/api/orders/' + encodeURIComponent((await params).id), 'GET');
-  }
-  const order = await prisma.order.findUnique({
-    where: { id: (await params).id },
-  });
-
-  if (!order) {
-    return Response.json({ error: 'Заказ не найден' }, { status: 404 });
-  }
-
-  return Response.json(order);
+  return orderServiceRequest('/api/orders/' + encodeURIComponent((await params).id), 'GET');
 }
 
 export async function PATCH(
@@ -43,14 +31,5 @@ export async function PATCH(
     return Response.json({ error: 'Status is required' }, { status: 400 });
   }
 
-  if (orderServiceEnabled()) {
-    return orderServiceRequest('/api/orders/' + encodeURIComponent((await params).id), 'PATCH', { status: body.status });
-  }
-
-  const updatedOrder = await prisma.order.update({
-    where: { id: (await params).id },
-    data: { status: body.status },
-  });
-
-  return Response.json(updatedOrder);
+  return orderServiceRequest('/api/orders/' + encodeURIComponent((await params).id), 'PATCH', { status: body.status });
 }

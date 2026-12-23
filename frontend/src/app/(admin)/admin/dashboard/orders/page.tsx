@@ -1,3 +1,7 @@
+import { orderServiceRequest } from '@/lib/orderService';
+import { getServerSession } from 'next-auth';
+import { adminAuthOptions } from '@/lib/auth/admin';
+import { redirect } from 'next/navigation';
 import React from 'react';
 import OrdersList from './OrdersList';
 import type { Metadata } from 'next';
@@ -7,7 +11,9 @@ export const metadata: Metadata = {
 };
 
 export default async function OrdersPage() {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/orders?page=1&perPage=20`, { cache: 'no-store' });
+  const session = await getServerSession(adminAuthOptions);
+  if (!session?.user?.id) redirect('/admin');
+  const res = await orderServiceRequest('/api/orders?page=1&perPage=20', 'GET');
   if (!res.ok) {
     throw new Error(`Ошибка получения заказов: ${res.status}`);
   }

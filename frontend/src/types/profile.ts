@@ -1,4 +1,3 @@
-import type { OrderData } from './order';
 
 export interface UserProfileData {
   name?: string | null;
@@ -22,5 +21,5 @@ export interface ProfileData {
   phone: string | null;
   dob: string | null;
   addresses: string[];
-  orders: OrderData[];
+  orders: string[];
 }

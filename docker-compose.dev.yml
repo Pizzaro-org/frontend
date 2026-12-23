@@ -3,33 +3,13 @@ services:
     image: node:22-bookworm-slim
     working_dir: /usr/app
     ports:
-      - "127.0.0.1:3000:3000"
+      - '127.0.0.1:3000:3000'
     volumes:
       - ./frontend:/usr/app
       - modules:/usr/app/node_modules
       - next:/usr/app/.next
-      - generated:/usr/app/src/generated
     env_file: .env.local
-    depends_on:
-      db:
-        condition: service_healthy
-    command: >-
-      sh -ec 'if ! command -v openssl >/dev/null; then apt-get update -qq && apt-get install -qy --no-install-recommends openssl ca-certificates; fi; npm ci --no-audit --no-fund &&
-      npx prisma generate &&
-      npx prisma migrate deploy &&
-      npm run dev'
-  db:
-    image: postgres:16-alpine
-    volumes:
-      - db_data:/var/lib/postgresql/data
-    env_file: .env.local
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
-      interval: 3s
-      timeout: 3s
-      retries: 15
+    command: sh -ec 'npm ci --no-audit --no-fund && npm run dev'
 volumes:
-  db_data:
   modules:
   next:
-  generated:
