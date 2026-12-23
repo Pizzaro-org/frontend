@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
-        const id = parseInt(params.id, 10);
+        const id = parseInt((await params).id, 10);
         if (Number.isNaN(id)) return NextResponse.json({ error: 'Invalid id' }, { status: 400 });
 
         const section = await prisma.menuSection.findUnique({
@@ -22,9 +22,9 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
     }
 }
 
-export async function PUT(req: Request, { params }: { params: { id: string } }) {
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
-        const id = parseInt(params.id, 10);
+        const id = parseInt((await params).id, 10);
         if (Number.isNaN(id)) return NextResponse.json({ error: 'Invalid id' }, { status: 400 });
 
         const body = await req.json();
@@ -48,9 +48,9 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
     }
 }
 
-export async function DELETE(req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
-        const id = parseInt(params.id, 10);
+        const id = parseInt((await params).id, 10);
         if (Number.isNaN(id)) return NextResponse.json({ error: 'Invalid id' }, { status: 400 });
 
         await prisma.menuSection.delete({
