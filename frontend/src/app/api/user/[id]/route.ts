@@ -1,3 +1,6 @@
+import { getServerSession } from 'next-auth';
+import { clientAuthOptions } from '@/lib/auth/client';
+import { userServiceEnabled, userServiceRequest } from '@/lib/userService';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
@@ -40,6 +43,12 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     if (!Number.isInteger(id) || id <= 0) {
         return NextResponse.json({ error: 'Invalid id' }, { status: 400 });
     }
+    if (userServiceEnabled()) {
+        const session = await getServerSession(clientAuthOptions);
+        if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        if (Number(session.user.id) !== id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+        return userServiceRequest('/api/user/' + id, 'GET');
+    }
 
     const user = await prisma.user.findUnique({
         where: { id },
@@ -68,6 +77,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const id = Number((await params).id);
     if (!Number.isInteger(id) || id <= 0) {
         return NextResponse.json({ error: 'Invalid id' }, { status: 400 });
+    }
+    if (userServiceEnabled()) {
+        const session = await getServerSession(clientAuthOptions);
+        if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        if (Number(session.user.id) !== id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+        const body = await req.json().catch(() => null);
+        return userServiceRequest('/api/user/' + id, 'PATCH', body);
     }
 
     const body = await req.json().catch(() => null);
@@ -160,6 +176,12 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
     const id = Number((await params).id);
     if (!Number.isInteger(id) || id <= 0) {
         return NextResponse.json({ error: 'Invalid id' }, { status: 400 });
+    }
+    if (userServiceEnabled()) {
+        const session = await getServerSession(clientAuthOptions);
+        if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        if (Number(session.user.id) !== id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+        return userServiceRequest('/api/user/' + id, 'DELETE');
     }
 
     try {

@@ -1,6 +1,6 @@
 import 'server-only';
 
-export async function serviceRequest(service: 'ORDER' | 'CATALOG', path: string, method: string, body?: unknown): Promise<Response> {
+export async function serviceRequest(service: 'ORDER' | 'CATALOG' | 'USER', path: string, method: string, body?: unknown): Promise<Response> {
   const base = process.env[service + '_SERVICE_URL']?.trim();
   const token = process.env[service + '_SERVICE_TOKEN']?.trim();
   if (!base || !token) {

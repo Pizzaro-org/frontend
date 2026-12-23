@@ -1,3 +1,4 @@
+import { userServiceEnabled, userServiceRequest } from '@/lib/userService';
 import { orderServiceEnabled, orderServiceRequest } from '@/lib/orderService';
 import { prisma } from '@/lib/prisma';
 import { clientAuthOptions } from '@/lib/auth/client';
@@ -43,6 +44,16 @@ export async function POST(request: Request) {
 
   if (session?.user?.id) {
     const userId = Number(session.user.id);
+
+    if (userServiceEnabled()) {
+      const link = await userServiceRequest('/api/user/' + userId + '/orders/' + encodeURIComponent(id), 'PUT');
+      // The order already exists. A profile outage must not trigger another checkout.
+      if (!link.ok) {
+        console.error('Order history link failed', { orderId: id, status: link.status });
+        return Response.json({ id, historyLinked: false }, { status: 201 });
+      }
+      return Response.json({ id }, { status: 201 });
+    }
 
     const user = await prisma.user.findUnique({
       where: { id: userId },

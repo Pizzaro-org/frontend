@@ -1,3 +1,4 @@
+import { userServiceEnabled, userServiceRequest } from '@/lib/userService';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import type { NextAuthOptions, Session } from 'next-auth';
 import type { JWT } from 'next-auth/jwt';
@@ -41,6 +42,18 @@ export const clientAuthOptions: NextAuthOptions = {
         await prisma.otpCode.delete({
           where: { email: credentials.email },
         });
+
+        if (userServiceEnabled()) {
+          const response = await userServiceRequest('/api/user/resolve', 'POST', { email: credentials.email });
+          if (!response.ok) throw new Error('User service unavailable');
+          const user = await response.json() as { id: number | string; email: string; data?: { name?: unknown } };
+          if (!user.id || typeof user.email !== 'string') throw new Error('Invalid user service response');
+          return {
+            id: user.id.toString(),
+            email: user.email,
+            name: typeof user.data?.name === 'string' ? user.data.name : '',
+          } as AuthorizedUser;
+        }
 
         let existingUser = await prisma.user.findUnique({
           where: { email: credentials.email },
