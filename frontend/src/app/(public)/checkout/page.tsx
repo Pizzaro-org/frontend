@@ -1,3 +1,4 @@
+import { userServiceEnabled, userServiceRequest } from '@/lib/userService';
 import React from 'react';
 import { getServerSession } from 'next-auth/next';
 import { clientAuthOptions } from '@/lib/auth/client'; 
@@ -11,9 +12,9 @@ export const metadata: Metadata = {
 };
 
 async function getProfile(userId: string): Promise<ProfileDataFromDB> {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/user/${userId}`, {
-    cache: 'no-store',
-  });
+  const res = userServiceEnabled()
+    ? await userServiceRequest('/api/user/' + encodeURIComponent(userId), 'GET')
+    : await fetch(`${process.env.NEXT_PUBLIC_API_URL}/user/${userId}`, { cache: 'no-store' });
 
   if (!res.ok) {
     throw new Error('Failed to fetch profile');
