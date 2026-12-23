@@ -5,7 +5,7 @@ livenessPath: /api/health
 readinessPath: /api/health
 env:
   - name: NEXTAUTH_URL
-    value: http://localhost:3100
+    value: http://pizzaro.localhost
   - name: AUTH_SERVICE_URL
     value: http://auth-service:8080
   - name: CATALOG_SERVICE_URL
@@ -21,4 +21,4 @@ env:
 ingress:
   enabled: true
   className: haproxy
-  host: localhost
+  host: pizzaro.localhost

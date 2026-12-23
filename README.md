@@ -61,7 +61,7 @@ Pizzaro — фронтенд на Next.js для шести сервисов Go.
 
 Для Kind используйте [инструкцию infra](https://github.com/Pizzaro-org/infra). values.yaml в корне задаёт DNS-имена сервисов, порт и ссылку на Secret. Образ собирается из frontend/.Dockerfile.
 
-Вход через HAProxy доступен по адресу http://localhost:3100. Весь путь /, включая /api, обслуживает Next.js. Go-сервисы и Mailpit через Ingress не публикуются.
+Через HAProxy сайт доступен по адресу http://pizzaro.localhost, интерфейс Mailpit — http://mail.pizzaro.localhost. Весь путь / сайта, включая /api, обслуживает Next.js. Go-сервисы через Ingress не публикуются.
 
 Для отдельной разработки скопируйте .env.example в .env.local и задайте адреса шести API, доступные из контейнера, и серверные токены. Выполните `docker compose -f docker-compose.dev.yml up`. Не публикуйте секреты в NEXT_PUBLIC_*.
 
