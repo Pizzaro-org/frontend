@@ -35,8 +35,8 @@ function ensureAddresses(value: unknown): string[] | null {
     return ok ? (value as string[]) : null;
 }
 
-export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
-    const id = Number(params.id);
+export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+    const id = Number((await params).id);
     if (!Number.isInteger(id) || id <= 0) {
         return NextResponse.json({ error: 'Invalid id' }, { status: 400 });
     }
@@ -64,8 +64,8 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
     return NextResponse.json(response);
 }
 
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-    const id = Number(params.id);
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+    const id = Number((await params).id);
     if (!Number.isInteger(id) || id <= 0) {
         return NextResponse.json({ error: 'Invalid id' }, { status: 400 });
     }
@@ -156,8 +156,8 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     }
 }
 
-export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
-    const id = Number(params.id);
+export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+    const id = Number((await params).id);
     if (!Number.isInteger(id) || id <= 0) {
         return NextResponse.json({ error: 'Invalid id' }, { status: 400 });
     }

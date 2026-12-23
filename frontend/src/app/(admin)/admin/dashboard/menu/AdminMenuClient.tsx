@@ -6,7 +6,7 @@ import type { ItemData } from './ProductModal';
 import ProductModal from './ProductModal';
 import AdminProductCard from '@/components/admin-product-card/AdminProductCard';
 import style from './AdminMenu.module.scss';
-import { Button } from '@/components/ui/button/Button';
+import { Button } from '@/components/ui/Button/Button';
 import { Pencil, Plus, Save, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
 import React from 'react';

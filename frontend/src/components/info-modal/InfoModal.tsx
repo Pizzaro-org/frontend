@@ -3,7 +3,7 @@
 import React from 'react';
 import { useContext } from 'react';
 import { ModalContext } from '@/providers/ModalProvider';
-import { Button } from '@/components/ui/button/Button';
+import { Button } from '@/components/ui/Button/Button';
 import styles from './InfoModal.module.scss';
 
 interface InfoModalProps {

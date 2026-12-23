@@ -2,10 +2,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import clsx from 'clsx';
-import { Input } from '@/components/ui/input/Input';
+import { Input } from '@/components/ui/Input/Input';
 import TextArea from '@/components/ui/textarea/Textarea';
 import PhotoUpload from '@/components/ui/photo-upload/PhotoUpload';
-import { Button } from '@/components/ui/button/Button';
+import { Button } from '@/components/ui/Button/Button';
 import RadioButton from '@/components/ui/radio-button/RadioButton';
 import type { MenuSection, ItemVariant } from '@/types/menu';
 import style from './ProductModal.module.scss';

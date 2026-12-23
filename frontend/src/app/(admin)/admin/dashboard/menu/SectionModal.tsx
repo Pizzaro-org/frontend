@@ -1,10 +1,10 @@
 'use client';
 
 import { useContext, useEffect, useRef, useState } from 'react';
-import { Input } from '@/components/ui/input/Input';
+import { Input } from '@/components/ui/Input/Input';
 import slugify from 'slugify';
 import { RotateCw, Pencil } from 'lucide-react';
-import { Button } from '@/components/ui/button/Button';
+import { Button } from '@/components/ui/Button/Button';
 import type { FormEvent, ChangeEvent, MouseEvent } from 'react';
 import style from './SectionModal.module.scss';
 import commonStyle from './CommonModal.module.scss';

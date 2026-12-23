@@ -3,8 +3,8 @@
 import React from 'react';
 import styles from './ProfileView.module.scss';
 import type { ProfileData } from '@/types/profile';
-import { Input } from '@/components/ui/input/Input';
-import { Button } from '@/components/ui/button/Button';
+import { Input } from '@/components/ui/Input/Input';
+import { Button } from '@/components/ui/Button/Button';
 
 interface ProfileViewProps {
   profile: ProfileData;

@@ -3,8 +3,8 @@
 import type { RefObject } from 'react';
 import React, { useState } from 'react';
 import styles from './ProfileForm.module.scss';
-import { Input } from '@/components/ui/input/Input';
-import { Button } from '@/components/ui/button/Button';
+import { Input } from '@/components/ui/Input/Input';
+import { Button } from '@/components/ui/Button/Button';
 import type { ProfileData } from '@/types/profile';
 import { X } from 'lucide-react';
 

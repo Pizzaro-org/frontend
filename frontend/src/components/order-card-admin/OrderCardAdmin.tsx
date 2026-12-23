@@ -5,7 +5,7 @@ import styles from './OrderCardAdmin.module.scss';
 import { getErrorMessage, normalizePrice } from '@/utils';
 import type { OrderData } from '@/types/order';
 import { ArrowRight, Pencil, Check, UtensilsCrossed, Truck, PackageCheck } from 'lucide-react';
-import { Button } from '../ui/button/Button';
+import { Button } from '../ui/Button/Button';
 import { useInfoModal } from '../info-modal/InfoModal';
 
 const STATUS_ORDER: OrderData['status'][] = ['Принято', 'Готовится', 'Доставляется', 'Доставлено'];

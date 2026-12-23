@@ -1,3 +1,4 @@
+import { orderServiceEnabled, orderServiceRequest } from '@/lib/orderService';
 import { prisma } from '@/lib/prisma';
 import { clientAuthOptions } from '@/lib/auth/client';
 import { generateOrderId } from '@/utils';
@@ -8,22 +9,37 @@ export async function POST(request: Request) {
   const body = await request.json();
   const session = await getServerSession(clientAuthOptions);
 
-  const id = generateOrderId();
-
-  await prisma.order.create({
-    data: {
-      id,
-      customerName: body.customerName,
-      phone: body.phone,
-      address: body.address,
-      deliveryTime: body.deliveryTime,
-      paymentMethod: body.paymentMethod,
-      items: body.items,
-      total: body.total,
-      status: 'Принято',
-      createdAt: new Date(),
-    },
-  });
+  let id: string;
+  if (orderServiceEnabled()) {
+    const response = await orderServiceRequest('/api/orders', 'POST', body);
+    if (!response.ok) return response;
+    let result: { id?: unknown };
+    try {
+      result = await response.json();
+    } catch {
+      return Response.json({ error: 'Invalid order service response' }, { status: 502 });
+    }
+    if (typeof result.id !== 'string' || !result.id) {
+      return Response.json({ error: 'Invalid order service response' }, { status: 502 });
+    }
+    id = result.id;
+  } else {
+    id = generateOrderId();
+    await prisma.order.create({
+      data: {
+        id,
+        customerName: body.customerName,
+        phone: body.phone,
+        address: body.address,
+        deliveryTime: body.deliveryTime,
+        paymentMethod: body.paymentMethod,
+        items: body.items,
+        total: body.total,
+        status: 'Принято',
+        createdAt: new Date(),
+      },
+    });
+  }
 
   if (session?.user?.id) {
     const userId = Number(session.user.id);
@@ -53,6 +69,10 @@ export async function POST(request: Request) {
 
 
 export async function GET(request: Request) {
+  if (orderServiceEnabled()) {
+    const url = new URL(request.url);
+    return orderServiceRequest('/api/orders' + url.search, 'GET');
+  }
   const url = new URL(request.url);
   const pageParam = Number(url.searchParams.get('page') ?? '1');
   const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1;
