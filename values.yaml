@@ -18,3 +18,7 @@ env:
     value: http://order-service:8080
   - name: USER_SERVICE_URL
     value: http://user-service:8080
+ingress:
+  enabled: true
+  className: haproxy
+  host: localhost
