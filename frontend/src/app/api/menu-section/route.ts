@@ -1,7 +1,9 @@
+import { catalogRequest } from '@/lib/catalogService';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-export async function GET() {
+export async function GET(req: Request) {
+    if (process.env.CATALOG_SERVICE_URL?.trim()) return catalogRequest(req, 'GET');
     try {
         const sections = await prisma.menuSection.findMany({
             orderBy: { order: 'asc' },
@@ -18,6 +20,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+    if (process.env.CATALOG_SERVICE_URL?.trim()) return catalogRequest(req, 'POST');
     try {
         const body = await req.json();
         if (!body?.name || !body?.slug) {
