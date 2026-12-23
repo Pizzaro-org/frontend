@@ -1,3 +1,4 @@
+import { orderServiceEnabled, orderServiceRequest } from '@/lib/orderService';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
 import { adminAuthOptions } from '@/lib/auth/admin';
@@ -9,10 +10,13 @@ interface PatchBody {
 
 export async function GET(
   _request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  if (orderServiceEnabled()) {
+    return orderServiceRequest('/api/orders/' + encodeURIComponent((await params).id), 'GET');
+  }
   const order = await prisma.order.findUnique({
-    where: { id: params.id },
+    where: { id: (await params).id },
   });
 
   if (!order) {
@@ -24,7 +28,7 @@ export async function GET(
 
 export async function PATCH(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await getServerSession(adminAuthOptions);
 
@@ -39,8 +43,12 @@ export async function PATCH(
     return Response.json({ error: 'Status is required' }, { status: 400 });
   }
 
+  if (orderServiceEnabled()) {
+    return orderServiceRequest('/api/orders/' + encodeURIComponent((await params).id), 'PATCH', { status: body.status });
+  }
+
   const updatedOrder = await prisma.order.update({
-    where: { id: params.id },
+    where: { id: (await params).id },
     data: { status: body.status },
   });
 
