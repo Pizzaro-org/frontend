@@ -14,12 +14,3 @@ export const normalizePrice = (price: number) => `${price % 1 === 0 ? price.toFi
 export const cleanDescription = (text: string): string => {
     return text.replace(/\s*\[[xх]\]\s*/gi, '');
 };
-
-export const generateOrderId = () => {
-    const characters = '0123456789';
-    let result = '';
-    for (let i = 0; i < 6; i++) {
-        result += characters.charAt(Math.floor(Math.random() * characters.length));
-    }
-    return result;
-};

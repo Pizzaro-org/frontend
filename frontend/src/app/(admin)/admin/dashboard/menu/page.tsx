@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { serviceRequest } from '@/lib/serviceRequest';
 import AdminMenuClient from './AdminMenuClient';
 
 export const metadata: Metadata = {
@@ -6,10 +7,7 @@ export const metadata: Metadata = {
 };
 
 async function fetchMenuSections() {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/menu-section`, {
-        method: 'GET',
-        cache: 'no-store',
-    });
+    const res = await serviceRequest('CATALOG', '/api/menu-section', 'GET');
     if (!res.ok) {
         throw new Error('Failed to fetch menu sections');
     }

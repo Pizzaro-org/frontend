@@ -1,4 +1,5 @@
-import { userServiceEnabled, userServiceRequest } from '@/lib/userService';
+import { orderServiceRequest } from '@/lib/orderService';
+import { userServiceRequest } from '@/lib/userService';
 import React from 'react';
 import type { Metadata } from 'next';
 import ProfileManager from '@/components/profile-manager/ProfileManager';
@@ -23,9 +24,7 @@ export default async function UserPage() {
   const userId = Number(session.user.id);
   if (!Number.isInteger(userId) || userId <= 0) notFound();
 
-  const res = userServiceEnabled()
-    ? await userServiceRequest('/api/user/' + encodeURIComponent(String(userId)), 'GET')
-    : await fetch(`${process.env.NEXT_PUBLIC_API_URL}/user/${userId}`, { cache: 'no-store' });
+  const res = await userServiceRequest('/api/user/' + encodeURIComponent(String(userId)), 'GET');
 
   if (!res.ok) {
     throw new Error(`Ошибка получения профиля: ${res.status}`);
@@ -47,9 +46,7 @@ export default async function UserPage() {
 
   const orders: OrderData[] = [];
   for (const id of orderIds) {
-    const orderRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/orders/${id}`, {
-      cache: 'no-store',
-    });
+    const orderRes = await orderServiceRequest('/api/orders/' + encodeURIComponent(id), 'GET');
 
     if (orderRes.ok) {
       const orderJson = await orderRes.json();

@@ -1,9 +1,8 @@
-import { authServiceEnabled, authServiceRequest } from '@/lib/authService';
-import { userServiceEnabled, userServiceRequest } from '@/lib/userService';
+import { authServiceRequest } from '@/lib/authService';
+import { userServiceRequest } from '@/lib/userService';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import type { NextAuthOptions, Session } from 'next-auth';
 import type { JWT } from 'next-auth/jwt';
-import { prisma } from '@/lib/prisma';
 
 
 interface AuthorizedUser {
@@ -30,56 +29,19 @@ export const clientAuthOptions: NextAuthOptions = {
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.code) return null;
 
-        if (authServiceEnabled()) {
-          const email = credentials.email.trim().toLowerCase();
-          const result = await authServiceRequest('/api/auth/otp/verify', { email, code: credentials.code });
-          if (result.status !== 204) return null;
-          credentials = { ...credentials, email };
-        } else {
-          const otpRecord = await prisma.otpCode.findUnique({
-            where: { email: credentials.email },
-          });
+        const email = credentials.email.trim().toLowerCase();
+        const result = await authServiceRequest('/api/auth/otp/verify', { email, code: credentials.code });
+        if (result.status !== 204) return null;
 
-          if (!otpRecord) return null;
-
-          const currentTime = new Date();
-          if (otpRecord.expiresAt < currentTime) return null;
-          if (otpRecord.code !== credentials.code) return null;
-
-          await prisma.otpCode.delete({
-            where: { email: credentials.email },
-          });
-        }
-
-        if (userServiceEnabled()) {
-          const response = await userServiceRequest('/api/user/resolve', 'POST', { email: credentials.email });
-          if (!response.ok) throw new Error('User service unavailable');
-          const user = await response.json() as { id: number | string; email: string; data?: { name?: unknown } };
-          if (!user.id || typeof user.email !== 'string') throw new Error('Invalid user service response');
-          return {
-            id: user.id.toString(),
-            email: user.email,
-            name: typeof user.data?.name === 'string' ? user.data.name : '',
-          } as AuthorizedUser;
-        }
-
-        let existingUser = await prisma.user.findUnique({
-          where: { email: credentials.email },
-        });
-
-        if (!existingUser) {
-          existingUser = await prisma.user.create({
-            data: { email: credentials.email, data: { name: '' } },
-          });
-        }
-
-        let userName = '';
-        if (existingUser.data && typeof existingUser.data === 'object' && !Array.isArray(existingUser.data)) {
-          const profileData = existingUser.data;
-          if (typeof profileData.name === 'string') userName = profileData.name;
-        }
-
-        return { id: existingUser.id.toString(), email: existingUser.email, name: userName } as AuthorizedUser;
+        const response = await userServiceRequest('/api/user/resolve', 'POST', { email });
+        if (!response.ok) return null;
+        const user: unknown = await response.json().catch(() => null);
+        if (!user || typeof user !== 'object' || !('id' in user) || !('email' in user)
+          || (typeof user.id !== 'number' && typeof user.id !== 'string') || !user.id
+          || typeof user.email !== 'string' || user.email.toLowerCase() !== email) return null;
+        const data = 'data' in user ? user.data : null;
+        const name = data && typeof data === 'object' && 'name' in data && typeof data.name === 'string' ? data.name : '';
+        return { id: user.id.toString(), email: user.email, name } as AuthorizedUser;
       },
     }),
   ],
@@ -94,7 +56,7 @@ export const clientAuthOptions: NextAuthOptions = {
         httpOnly: true,
         sameSite: 'lax',
         path: '/',
-        secure: process.env.NODE_ENV === 'production',
+        secure: process.env.NEXTAUTH_URL?.startsWith('https://') ?? false,
       },
     },
   },

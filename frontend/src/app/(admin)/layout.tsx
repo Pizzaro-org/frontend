@@ -1,17 +1,11 @@
+export const dynamic = 'force-dynamic';
 import type { Metadata } from 'next';
-import { Open_Sans } from 'next/font/google';
+import '@fontsource-variable/open-sans';
 import '@/app/globals.scss';
 import ModalProvider from '@/providers/ModalProvider';
 import { getServerSession } from 'next-auth';
 import { adminAuthOptions } from '@/lib/auth/admin';
 import AdminProvider from '@/providers/AdminProvider';
-
-const openSans = Open_Sans({
-    subsets: ['latin', 'cyrillic'],
-    weight: ['300', '400', '500', '600', '700', '800'],
-    variable: '--font-open-sans',
-    display: 'swap',
-});
 
 export const metadata: Metadata = {
     title: 'Pizzaro Admin',
@@ -22,7 +16,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     const session = await getServerSession(adminAuthOptions);
 
     return (
-        <html lang="ru" className={openSans.variable}>
+        <html lang="ru" className="open-sans">
             <body>
                 <AdminProvider session={session}>
                     <ModalProvider>

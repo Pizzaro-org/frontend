@@ -1,6 +1,5 @@
 import 'server-only';
 export const MEDIA_BODY_LIMIT = 10 * 1024 * 1024;
-export function mediaServiceEnabled() { return Boolean(process.env.MEDIA_SERVICE_URL?.trim()); }
 export function validMediaName(name: string) { return /^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$/.test(name); }
 export async function adminMediaAuthorized() {
   const { getServerSession } = await import('next-auth');
