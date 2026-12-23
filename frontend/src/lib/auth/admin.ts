@@ -3,6 +3,7 @@ import type { NextAuthOptions, Session } from 'next-auth';
 import type { JWT } from 'next-auth/jwt';
 import bcrypt from 'bcrypt';
 import { prisma } from '@/lib/prisma';
+import { authServiceEnabled, authServiceRequest } from '@/lib/authService';
 
 type UserFromAuthorize = {
   id: string;
@@ -25,6 +26,18 @@ export const adminAuthOptions: NextAuthOptions = {
       },
       async authorize(credentials) {
         if (!credentials?.username || !credentials?.password) return null;
+
+        if (authServiceEnabled()) {
+          const response = await authServiceRequest('/api/auth/admin', {
+            username: credentials.username,
+            password: credentials.password,
+          });
+          if (response.status !== 200) return null;
+          const user: unknown = await response.json().catch(() => null);
+          if (!user || typeof user !== 'object' || !('id' in user) || !('username' in user)
+            || typeof user.id !== 'number' || typeof user.username !== 'string') return null;
+          return { id: user.id.toString(), username: user.username } as UserFromAuthorize;
+        }
 
         const user = await prisma.adminUser.findUnique({
           where: { username: credentials.username },
