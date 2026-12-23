@@ -1,4 +1,4 @@
-image: pizzaro/frontend:99a1b487fc5d
+image: ghcr.io/pizzaro-org/frontend:sha-bdfa14ca31332f0e5a91e83c7b947b47ff31c3aa
 port: 3000
 secretName: app-frontend
 livenessPath: /api/health
