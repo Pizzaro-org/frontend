@@ -1,3 +1,4 @@
+import { authServiceEnabled, authServiceRequest } from '@/lib/authService';
 import { userServiceEnabled, userServiceRequest } from '@/lib/userService';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import type { NextAuthOptions, Session } from 'next-auth';
@@ -29,19 +30,26 @@ export const clientAuthOptions: NextAuthOptions = {
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.code) return null;
 
-        const otpRecord = await prisma.otpCode.findUnique({
-          where: { email: credentials.email },
-        });
+        if (authServiceEnabled()) {
+          const email = credentials.email.trim().toLowerCase();
+          const result = await authServiceRequest('/api/auth/otp/verify', { email, code: credentials.code });
+          if (result.status !== 204) return null;
+          credentials = { ...credentials, email };
+        } else {
+          const otpRecord = await prisma.otpCode.findUnique({
+            where: { email: credentials.email },
+          });
 
-        if (!otpRecord) return null;
+          if (!otpRecord) return null;
 
-        const currentTime = new Date();
-        if (otpRecord.expiresAt < currentTime) return null;
-        if (otpRecord.code !== credentials.code) return null;
+          const currentTime = new Date();
+          if (otpRecord.expiresAt < currentTime) return null;
+          if (otpRecord.code !== credentials.code) return null;
 
-        await prisma.otpCode.delete({
-          where: { email: credentials.email },
-        });
+          await prisma.otpCode.delete({
+            where: { email: credentials.email },
+          });
+        }
 
         if (userServiceEnabled()) {
           const response = await userServiceRequest('/api/user/resolve', 'POST', { email: credentials.email });

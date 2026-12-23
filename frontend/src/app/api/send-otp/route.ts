@@ -1,3 +1,4 @@
+import { authServiceEnabled, authServiceRequest } from '@/lib/authService';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
@@ -77,11 +78,25 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Неверный email' }, { status: 400 });
     }
     
-    // Генерируем код
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
-    const expiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 минут
+    const remote = authServiceEnabled();
+    let code: string;
+    if (remote) {
+      const response = await authServiceRequest('/api/auth/otp/issue', { email });
+      if (response.status === 429) {
+        return NextResponse.json({ error: 'Повторите через минуту' }, { status: 429 });
+      }
+      if (response.status === 400) {
+        return NextResponse.json({ error: 'Неверный email' }, { status: 400 });
+      }
+      const data = response.ok ? await response.json().catch(() => null) : null;
+      if (typeof data?.code !== 'string' || !/^[0-9]{6}$/.test(data.code)) {
+        return NextResponse.json({ error: 'Сервис входа недоступен' }, { status: 503 });
+      }
+      code = data.code;
+    } else {
+      code = Math.floor(100000 + Math.random() * 900000).toString();
+    }
 
-    // Отправляем письмо — сохраняем в БД только после успешной отправки
     try {
       await transporter.sendMail({
         from: `"Pizzaro" <${process.env.EMAIL_USER}>`,
@@ -94,7 +109,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Ошибка отправки email' }, { status: 500 });
     }
 
-    // Успешно отправлено — сохраняем/обновляем код в базе
+    if (remote) return NextResponse.json({ message: 'Код отправлен' });
+    const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
     try {
       await prisma.otpCode.upsert({
         where: { email },
